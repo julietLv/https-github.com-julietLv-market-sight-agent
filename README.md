@@ -20,30 +20,29 @@
 ## 🏗️ 系统架构
 
 ### 3-Agent 协作流程
-用户提问 "分析NVIDIA的竞争优势"
-↓
-┌─────────────────────────────────────┐
-│ 🧠 Supervisor Agent │
-│ 分析问题 → 判断分类 → 提取关键词 │
-│ 输出: "AI芯片" + "NVIDIA 护城河" │
-└─────────────────────────────────────┘
-↓
-需要检索? (条件路由)
-↓
-┌─────────────────────────────────────┐
-│ 🔎 Searcher Agent │
-│ ① 本地知识库 (12家公司) │
-│ ② 博查联网搜索 (实时资讯) │
-│ → 合并整理为结构化上下文 │
-└─────────────────────────────────────┘
-↓
-┌─────────────────────────────────────┐
-│ 📝 Reporter Agent │
-│ 生成 Markdown 格式分析报告 │
-│ 含: 摘要 + 数据表格 + 趋势分析 │
-└─────────────────────────────────────┘
-↓
-输出完整行业分析报告
+
+```mermaid
+graph TD
+    A[用户提问: 分析NVIDIA的竞争优势] --> B[🧠 Supervisor Agent]
+    B --> C{需要检索?}
+    C -->|是| D[🔎 Searcher Agent]
+    C -->|否| F[📝 Reporter Agent]
+    D --> E[① 本地知识库 12家公司]
+    D --> G[② 博查联网搜索 实时资讯]
+    E --> H[合并整理为结构化上下文]
+    G --> H
+    H --> F
+    F --> I[📊 输出完整行业分析报告]
+    
+    style A fill:#f0f0f0,stroke:#333
+    style B fill:#e1f5fe,stroke:#0288d1
+    style C fill:#fff3e0,stroke:#f57c00
+    style D fill:#f3e5f5,stroke:#7b1fa2
+    style E fill:#e8f5e9,stroke:#388e3c
+    style G fill:#e8f5e9,stroke:#388e3c
+    style F fill:#fce4ec,stroke:#c62828
+    style I fill:#fff9c4,stroke:#f9a825
+```
 
 text
 复制
