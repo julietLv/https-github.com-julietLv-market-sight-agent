@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketSight · AI市场洞察</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>📊 MarketSight</h1>
+                    <span class="brand-badge">AI市场洞察</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="nav-title">行业赛道</h3>
+                    <div class="category-grid" id="categories">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-title">数据统计</h3>
+                    <div class="stats-container">
+                        <div class="stat-item">
+                            <div class="stat-icon users">
+                                <i class="fas fa-user-group"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-number" id="active-users">0</span>
+                                <span class="stat-label">活跃用户</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon questions">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-number" id="total-questions">0</span>
+                                <span class="stat-label">总问题数</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon status">
+                                <i class="fas fa-circle-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-number healthy" id="status">正常</span>
+                                <span class="stat-label">服务状态</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="api-section">
+                    <h3 class="nav-title">API 配置</h3>
+                    <div class="api-input-wrapper">
+                        <input type="password" id="api-key" placeholder="输入 DeepSeek API 密钥">
+                        <button class="btn-save" onclick="saveApiKey()">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                    <p class="api-hint">
+                        <i class="fas fa-shield-halved"></i>
+                        密钥仅保存在本地浏览器
+                    </p>
+                </div>
+                <div class="footer-info">
+                    <span>Powered by LangGraph + DeepSeek</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main">
+            <!-- 顶部栏 -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2 class="page-title">
+                        <i class="fas fa-robot"></i>
+                        智能对话
+                    </h2>
+                    <p class="page-subtitle">探索AI与科技行业前沿</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="action-btn" onclick="clearHistory()" title="清除对话">
+                        <i class="fas fa-trash-can"></i>
+                    </button>
+                    <button class="action-btn" onclick="showExamples()" title="示例问题">
+                        <i class="fas fa-lightbulb"></i>
+                    </button>
+                    <button class="action-btn" onclick="toggleTheme()" title="切换主题">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 聊天区域 -->
+            <div class="chat-area">
+                <div class="chat-messages" id="chat-container">
+                    <!-- 欢迎卡片 -->
+                    <div class="welcome-card">
+                        <div class="welcome-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>欢迎使用 AI 行业市场分析助手</h3>
+                        <p>我是您的专属科技行业分析师，可以分析AI公司、技术趋势和竞争格局</p>
+                        <div class="welcome-tips">
+                            <div class="tip-item">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>试试问我："NVIDIA的护城河是什么？"</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="scroll-bottom" id="scrollBottom" onclick="scrollToBottom()">
+                    <i class="fas fa-arrow-down"></i>
+                </button>
+            </div>
+
+            <!-- 输入区域 -->
+            <footer class="input-section">
+                <div class="quick-questions" id="quick-questions">
+                    <!-- 动态加载 -->
+                </div>
+
+                <div class="input-wrapper">
+                    <div class="input-box">
+                        <textarea
+                            id="question-input"
+                            placeholder="输入关于AI/科技行业的问题..."
+                            rows="1"
+                            onkeydown="handleKeydown(event)"
+                            oninput="autoResize(this)"
+                        ></textarea>
+                        <button class="btn-send" onclick="sendQuestion()" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="input-hint">
+                        <span><kbd>Enter</kbd> 发送</span>
+                        <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- 示例问题模态框 -->
+    <div class="modal" id="example-modal">
+        <div class="modal-backdrop" onclick="closeModal()"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-lightbulb"></i>
+                    示例问题
+                </h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="example-list" id="example-list">
+                    <!-- 动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <i class="fas fa-chart-line spinner-icon"></i>
+        </div>
+        <p>分析师正在思考...</p>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
